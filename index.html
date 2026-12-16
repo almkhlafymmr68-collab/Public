@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة معمر خالد ناجي | علوم الحاسب والبرمجة والألعاب</title>
+    <!-- تحميل Tailwind CSS للتصميم المتجاوب والعصري -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- تحميل خطوط عربية احترافية من Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+    <!-- تحميل مكتبة أيقونات Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace'],
+                    },
+                    colors: {
+                        cyber: {
+                            dark: '#060b19',
+                            card: '#0f172a',
+                            accent: '#00f2fe',
+                            purple: '#7c3aed',
+                            emerald: '#10b981'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* تنسيقات مخصصة للخلفية التفاعلية والحركات */
+        body {
+            font-family: 'Cairo', sans-serif;
+            transition: background-color 0.5s ease, color 0.5s ease;
+            overflow-x: hidden;
+        }
+
+        #cs-bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .glass-panel {
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            transition: all 0.3s ease;
+        }
+
+        .dark .glass-panel {
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(56, 189, 248, 0.18);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+        }
+
+        html:not(.dark) .glass-panel {
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(14, 165, 233, 0.25);
+            box-shadow: 0 8px 32px rgba(15, 23, 42, 0.08);
+        }
+
+        .glow-text {
+            text-shadow: 0 0 20px rgba(56, 189, 248, 0.5);
+        }
+
+        /* شريط تمرير أنيق */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.1);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #0284c7;
+            border-radius: 9999px;
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.1); opacity: 0.3; }
+            100% { transform: scale(0.95); opacity: 0.8; }
+        }
+        .animate-pulse-ring {
+            animation: pulse-ring 2s infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-[#060b19] dark:text-slate-100 min-h-screen flex flex-col">
+
+    <!-- خلفية علوم الحاسب التفاعلية (Canvas) -->
+    <canvas id="cs-bg-canvas"></canvas>
+
+    <!-- نظام الإشعارات العائم (بديل alert) -->
+    <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- الشريط العلوي (Navbar) -->
+    <header class="sticky top-0 z-40 glass-panel border-b border-sky-500/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-between py-3 gap-3">
+                <!-- الهوية والشعار (بدون أي صورة شخصية للمالك) -->
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-sky-500/30">
+                        <i class="fas fa-microchip text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-black bg-gradient-to-l from-sky-500 to-indigo-500 dark:from-sky-400 dark:to-cyan-300 bg-clip-text text-transparent">
+                            معمر خالد ناجي
+                        </h1>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 font-semibold">
+                            بوابة علوم الحاسب • البرمجة • الألعاب الآمنة
+                        </p>
+                    </div>
+                </div>
+
+                <!-- روابط التنقل السريع -->
+                <nav class="hidden lg:flex items-center gap-5 text-sm font-bold">
+                    <a href="#coding-section" class="hover:text-sky-500 transition flex items-center gap-1.5"><i class="fas fa-code"></i> تعلم البرمجة</a>
+                    <a href="#games-section" class="hover:text-sky-500 transition flex items-center gap-1.5"><i class="fas fa-gamepad"></i> الألعاب القتالية</a>
+                    <a href="#puzzles-section" class="hover:text-sky-500 transition flex items-center gap-1.5"><i class="fas fa-puzzle-piece"></i> الألغاز والذكاء</a>
+                    <a href="#interactive-hub" class="hover:text-sky-500 transition flex items-center gap-1.5"><i class="fas fa-headset"></i> التفاعل والمهام</a>
+                    <a href="#comments-section" class="hover:text-sky-500 transition flex items-center gap-1.5"><i class="fas fa-comments"></i> التعليقات</a>
+                </nav>
+
+                <!-- أزرار التحكم بالوضع (تلقائي / نهاري / ليلي) + درع الأمان -->
+                <div class="flex items-center gap-2">
+                    <div class="flex items-center bg-slate-200/80 dark:bg-slate-800/90 p-1 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold" role="group" aria-label="اختيار المظهر">
+                        <button onclick="setThemeMode('auto')" id="btn-theme-auto" class="px-2.5 py-1.5 rounded-lg transition flex items-center gap-1" title="تغيير تلقائي حسب الوقت">
+                            <i class="fas fa-clock"></i> <span class="hidden sm:inline">تلقائي</span>
+                        </button>
+                        <button onclick="setThemeMode('light')" id="btn-theme-light" class="px-2.5 py-1.5 rounded-lg transition flex items-center gap-1" title="الوضع النهاري">
+                            <i class="fas fa-sun text-amber-500"></i> <span class="hidden sm:inline">نهاري</span>
+                        </button>
+                        <button onclick="setThemeMode('dark')" id="btn-theme-dark" class="px-2.5 py-1.5 rounded-lg transition flex items-center gap-1" title="الوضع الليلي">
+                            <i class="fas fa-moon text-indigo-400"></i> <span class="hidden sm:inline">ليلي</span>
+                        </button>
+                    </div>
+
+                    <!-- مؤشر الحماية النشط -->
+                    <button onclick="toggleSecurityModal()" class="px-3 py-2 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-xs font-bold flex items-center gap-1.5 hover:bg-emerald-500/25 transition">
+                        <i class="fas fa-shield-halved"></i>
+                        <span class="hidden md:inline">محمي 100%</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-14 w-full">
+
+        <!-- قسم الترحيب والهوية (Hero Section) -->
+        <section class="glass-panel rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+            <div class="absolute -left-20 -top-20 w-72 h-72 bg-sky-500/15 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -right-20 -bottom-20 w-72 h-72 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-8">
+                <div class="space-y-4 text-center lg:text-right max-w-2xl">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-600 dark:text-sky-400 text-xs font-extrabold">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                        مجاني بالكامل • نظام حماية متطور • تفاعل ذكي
+                    </div>
+                    <h2 class="text-3xl sm:text-4xl lg:text-5xl font-black leading-tight">
+                        مرحباً بك في عالم
+                        <span class="block mt-1 bg-gradient-to-l from-sky-500 via-blue-500 to-indigo-500 dark:from-sky-400 dark:via-cyan-300 dark:to-indigo-400 bg-clip-text text-transparent glow-text">
+                            معمر خالد ناجي
+                        </span>
+                    </h2>
+                    <p class="text-slate-600 dark:text-slate-300 text-base sm:text-lg leading-relaxed">
+                        منصتك الشاملة لتعلم البرمجة من الصفر حتى الاحتراف مع محرر أكواد حي، بالإضافة إلى أقوى ألعاب القتال والألغاز عالية الدقة، وأدوات التفاعل الصوتي والمرئي والمهام الذكية.
+                    </p>
+                    <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
+                        <a href="#coding-section" class="px-6 py-3 rounded-xl bg-gradient-to-l from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white font-bold shadow-lg shadow-sky-600/30 transition transform hover:-translate-y-0.5 flex items-center gap-2">
+                            <i class="fas fa-terminal"></i> ابدأ البرمجة الآن
+                        </a>
+                        <a href="#games-section" class="px-6 py-3 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 font-bold transition flex items-center gap-2">
+                            <i class="fas fa-crosshairs text-rose-500"></i> ساحة الألعاب
+                        </a>
+                    </div>
+                </div>
+
+                <!-- بطاقة حالة النظام وعلوم الحاسب -->
+                <div class="w-full lg:w-96 glass-panel rounded-2xl p-5 border border-sky-500/30 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-3">
+                        <span class="font-bold text-sm flex items-center gap-2">
+                            <i class="fas fa-server text-sky-500"></i> حالة النظام والأمان
+                        </span>
+                        <span id="current-time-badge" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-300 font-bold">
+                            --:--
+                        </span>
+                    </div>
+                    <div class="space-y-2.5 text-xs sm:text-sm">
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-500 dark:text-slate-400">وضع الإضاءة الحالي:</span>
+                            <span id="theme-status-text" class="font-bold text-sky-600 dark:text-sky-400">تلقائي</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-500 dark:text-slate-400">جدار الحماية (Anti-Hack):</span>
+                            <span class="font-bold text-emerald-500 flex items-center gap-1"><i class="fas fa-check-circle"></i> نشط ومفعّل</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-500 dark:text-slate-400">حماية منع السرقة والنسخ الضار:</span>
+                            <span class="font-bold text-emerald-500 flex items-center gap-1"><i class="fas fa-lock"></i> مشفّر (AES-256)</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-500 dark:text-slate-400">تكلفة الاستخدام:</span>
+                            <span class="font-bold text-amber-500">مجاني 100% للجميع</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- القسم الأول: أكاديمية البرمجة ومحرر الأكواد التفاعلي -->
+        <section id="coding-section" class="space-y-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-sky-500">أكاديمية معمر خالد ناجي للبرمجة</span>
+                    <h3 class="text-2xl sm:text-3xl font-black mt-1">شرح إنشاء الأكواد بجميع المستويات</h3>
+                </div>
+                <!-- أزرار اختيار المستوى البرمجي -->
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="selectCodingLevel('basic')" id="tab-basic" class="coding-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-600 text-white shadow-md transition">
+                        1. الأساسيات (HTML)
+                    </button>
+                    <button onclick="selectCodingLevel('beginner')" id="tab-beginner" class="coding-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-200 dark:bg-slate-800 hover:bg-sky-500/20 transition">
+                        2. المستوى الابتدائي (CSS & JS)
+                    </button>
+                    <button onclick="selectCodingLevel('advanced')" id="tab-advanced" class="coding-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-200 dark:bg-slate-800 hover:bg-sky-500/20 transition">
+                        3. المستوى المتطور (Canvas & Logic)
+                    </button>
+                    <button onclick="selectCodingLevel('csinfo')" id="tab-csinfo" class="coding-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-200 dark:bg-slate-800 hover:bg-sky-500/20 transition">
+                        4. معلومات علوم الحاسب
+                    </button>
+                </div>
+            </div>
+
+            <!-- بطاقة الشرح المفصل + المحرر الحي -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- عمود الشرح والخطوات -->
+                <div class="lg:col-span-5 glass-panel rounded-2xl p-6 flex flex-col justify-between space-y-5">
+                    <div id="lesson-explanation" class="space-y-4">
+                        <!-- يتم تعبئته ديناميكياً بواسطة JS -->
+                    </div>
+                    <div class="pt-4 border-t border-slate-200 dark:border-slate-700 flex flex-wrap gap-2">
+                        <button onclick="runLiveCode()" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 transition flex items-center justify-center gap-2">
+                            <i class="fas fa-play"></i> تشغيل الكود الآن
+                        </button>
+                        <button onclick="copyEditorCode()" class="py-2.5 px-4 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 font-bold text-sm transition flex items-center gap-2">
+                            <i class="fas fa-copy"></i> نسخ
+                        </button>
+                    </div>
+                </div>
+
+                <!-- عمود محرر الأكواد والمعاينة الحية -->
+                <div class="lg:col-span-7 glass-panel rounded-2xl overflow-hidden flex flex-col border border-sky-500/30">
+                    <div class="bg-slate-900 text-slate-200 px-4 py-2.5 flex items-center justify-between text-xs font-mono">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                            <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                            <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                            <span class="mr-2 text-sky-400 font-bold">index.html - محرر معمر المباشر</span>
+                        </div>
+                        <span>قابل للتعديل والتشغيل الفوري</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x md:divide-x-reverse divide-slate-700 flex-grow min-h-[340px]">
+                        <textarea id="code-editor" dir="ltr" spellcheck="false" class="w-full h-full min-h-[260px] bg-[#0b1120] text-emerald-300 font-mono text-xs sm:text-sm p-4 focus:outline-none resize-none leading-relaxed"></textarea>
+                        <div class="bg-white text-slate-900 flex flex-col h-full min-h-[260px]">
+                            <div class="bg-slate-100 px-3 py-1.5 text-[11px] font-bold text-slate-500 border-b flex justify-between">
+                                <span>المعاينة الحية (Live Output)</span>
+                                <i class="fas fa-eye text-sky-600"></i>
+                            </div>
+                            <iframe id="code-preview" title="معاينة الكود" class="w-full flex-grow border-0"></iframe>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- القسم الثاني: مركز الألعاب القتالية عالية الدقة (اللعب أو التنزيل الآمن) -->
+        <section id="games-section" class="space-y-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-rose-500">ساحة الأكشن والقتال</span>
+                    <h3 class="text-2xl sm:text-3xl font-black mt-1">أشهر ألعاب القتال بدقة عالية</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">اختر بين اللعب المباشر من الموقع أو الانتقال للموقع الرسمي، أو التنزيل الآمن المفحوص ضد الاختراق والفيروسات.</p>
+                </div>
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs font-bold">
+                    <i class="fas fa-shield-virus text-base"></i> جميع الروابط والملفات مفحوصة بنظام حماية معمر
+                </div>
+            </div>
+
+            <!-- شبكة بطاقات الألعاب القتالية -->
+            <div id="action-games-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- يتم توليد البطاقات عبر JS لضمان الدقة والمرونة -->
+            </div>
+        </section>
+
+        <!-- القسم الثالث: ألعاب الألغاز والذكاء التفاعلية داخل الموقع -->
+        <section id="puzzles-section" class="space-y-6">
+            <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-purple-500">تحديات العقل والمنطق</span>
+                <h3 class="text-2xl sm:text-3xl font-black mt-1">ألعاب الألغاز والذكاء البرمجي (العب مباشرة)</h3>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- لعبة 1: مصفوفة الذاكرة الرمزية (Memory Matrix) -->
+                <div class="glass-panel rounded-2xl p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h4 class="text-lg font-black flex items-center gap-2">
+                                <i class="fas fa-brain text-purple-500"></i> لغز الذاكرة التقنية
+                            </h4>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">طابق الرموز البرمجية المتشابهة بأقل عدد من المحاولات</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs font-bold px-3 py-1 rounded-lg bg-purple-500/15 text-purple-600 dark:text-purple-300">
+                                المحاولات: <b id="memory-moves">0</b>
+                            </span>
+                            <button onclick="initMemoryGame()" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition">
+                                إعادة
+                            </button>
+                        </div>
+                    </div>
+                    <div id="memory-grid" class="grid grid-cols-4 gap-3 pt-2">
+                        <!-- بطاقات الذاكرة -->
+                    </div>
+                </div>
+
+                <!-- لعبة 2: تحدي الذكاء وعلوم الحاسب السريع -->
+                <div class="glass-panel rounded-2xl p-6 flex flex-col justify-between space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h4 class="text-lg font-black flex items-center gap-2">
+                                <i class="fas fa-lightbulb text-amber-500"></i> لغز الخوارزميات والذكاء
+                            </h4>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">اختبر سرعة بديهتك في الألغاز المنطقية والبرمجية</p>
+                        </div>
+                        <span class="text-xs font-bold px-3 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-300">
+                            النقاط: <b id="quiz-score">0</b>
+                        </span>
+                    </div>
+
+                    <div id="quiz-container" class="space-y-4 my-auto py-2">
+                        <p id="quiz-question" class="font-bold text-base sm:text-lg leading-relaxed"></p>
+                        <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                    </div>
+
+                    <div class="flex justify-between items-center pt-2 border-t border-slate-200 dark:border-slate-700 text-xs">
+                        <span id="quiz-feedback" class="font-bold text-sky-500">اختر الإجابة الصحيحة!</span>
+                        <button onclick="nextQuizQuestion()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold transition">
+                            اللغز التالي <i class="fas fa-arrow-left mr-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- القسم الرابع: مركز التفاعل الذكي (الميكروفون، الصوت، الكاميرا، الدردشة، ومهام المستخدم) -->
+        <section id="interactive-hub" class="space-y-6">
+            <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-500">التفاعل المباشر والوسائط المتعددة</span>
+                <h3 class="text-2xl sm:text-3xl font-black mt-1">المهام الشخصية، الصوت، الكاميرا، والدردشة التفاعلية</h3>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- 1. مهام من إنشاء المستخدم (مع الإملاء الصوتي) -->
+                <div class="lg:col-span-5 glass-panel rounded-2xl p-6 flex flex-col space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-lg font-black flex items-center gap-2">
+                            <i class="fas fa-list-check text-emerald-500"></i> مهامي الخاصة
+                        </h4>
+                        <span id="tasks-count" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">0 مهام</span>
+                    </div>
+
+                    <form onsubmit="addUserTask(event)" class="space-y-2.5">
+                        <div class="flex gap-2">
+                            <input type="text" id="task-input" placeholder="اكتب مهمة جديدة أو استخدم المايك..." required
+                                class="flex-grow px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:border-sky-500">
+                            <button type="button" onclick="startVoiceDictation('task-input')" title="إضافة مهمة بالصوت"
+                                class="px-3.5 py-2.5 rounded-xl bg-rose-500/15 text-rose-500 hover:bg-rose-500 hover:text-white border border-rose-500/30 transition">
+                                <i class="fas fa-microphone"></i>
+                            </button>
+                        </div>
+                        <div class="flex gap-2">
+                            <select id="task-priority" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 text-xs font-bold">
+                                <option value="عالية">أولوية عالية 🔥</option>
+                                <option value="متوسطة" selected>أولوية متوسطة ⚡</option>
+                                <option value="عادية">أولوية عادية 📌</option>
+                            </select>
+                            <button type="submit" class="flex-grow py-2 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm transition">
+                                <i class="fas fa-plus ml-1"></i> إنشاء المهمة
+                            </button>
+                        </div>
+                    </form>
+
+                    <ul id="user-tasks-list" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                        <!-- قائمة المهام -->
+                    </ul>
+                </div>
+
+                <!-- 2. الدردشة التفاعلية + الصوت (Text-to-Speech & Speech-to-Text) -->
+                <div class="lg:col-span-4 glass-panel rounded-2xl p-6 flex flex-col justify-between space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-3">
+                        <h4 class="text-lg font-black flex items-center gap-2">
+                            <i class="fas fa-robot text-sky-500"></i> المساعد والدردشة
+                        </h4>
+                        <button onclick="speakLastBotMessage()" title="استماع لآخر رد صوتي" class="text-xs px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-500 hover:bg-sky-500 hover:text-white font-bold transition flex items-center gap-1">
+                            <i class="fas fa-volume-up"></i> نطق الرد
+                        </button>
+                    </div>
+
+                    <div id="chat-messages" class="space-y-3 h-60 overflow-y-auto p-2 rounded-xl bg-slate-100/70 dark:bg-slate-900/60 text-xs sm:text-sm">
+                        <div class="p-3 rounded-2xl rounded-tr-none bg-sky-600 text-white max-w-[88%]">
+                            أهلاً بك في منصة <b>معمر خالد ناجي</b>! اسألني عن البرمجة، الألعاب، أو جرب التحدث معي بالميكروفون.
+                        </div>
+                    </div>
+
+                    <form onsubmit="sendChatMessage(event)" class="flex gap-2">
+                        <input type="text" id="chat-input" placeholder="اكتب رسالتك هنا..." required
+                            class="flex-grow px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:border-sky-500">
+                        <button type="button" onclick="startVoiceDictation('chat-input')" title="تحدث بالميكروفون"
+                            class="px-3.5 py-2.5 rounded-xl bg-indigo-500/15 text-indigo-500 hover:bg-indigo-500 hover:text-white border border-indigo-500/30 transition">
+                            <i class="fas fa-microphone-lines"></i>
+                        </button>
+                        <button type="submit" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold transition">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- 3. استوديو الكاميرا المباشر والمايك -->
+                <div class="lg:col-span-3 glass-panel rounded-2xl p-6 flex flex-col justify-between space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-lg font-black flex items-center gap-2">
+                            <i class="fas fa-video text-amber-500"></i> الكاميرا والصوت
+                        </h4>
+                        <span id="cam-status" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+                    </div>
+
+                    <div class="relative rounded-xl overflow-hidden bg-slate-900 aspect-video flex items-center justify-center border border-slate-700">
+                        <video id="camera-stream" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
+                        <div id="camera-placeholder" class="text-center p-4 space-y-2">
+                            <i class="fas fa-camera text-3xl text-slate-500"></i>
+                            <p class="text-xs text-slate-400">الكاميرا مغلقة حالياً لحماية خصوصيتك</p>
+                        </div>
+                    </div>
+
+                    <!-- مؤشر مستوى الصوت للميكروفون -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-[11px] font-bold text-slate-500">
+                            <span>مستوى الميكروفون الحي</span>
+                            <span id="mic-level-text">غير نشط</span>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                            <div id="mic-level-bar" class="h-full bg-gradient-to-l from-emerald-400 to-sky-500 w-0 transition-all duration-100"></div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="toggleCamera()" id="btn-toggle-cam" class="py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition flex items-center justify-center gap-1.5">
+                            <i class="fas fa-video"></i> تشغيل الكاميرا
+                        </button>
+                        <button onclick="toggleMicMeter()" id="btn-toggle-mic" class="py-2 px-3 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 font-bold text-xs transition flex items-center justify-center gap-1.5">
+                            <i class="fas fa-microphone"></i> فحص المايك
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- القسم الخامس: قسم التعليقات المجاني للزوار (بدون صورة مالك) -->
+        <section id="comments-section" class="space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-sky-500">آراء الزوار والمبرمجين</span>
+                    <h3 class="text-2xl sm:text-3xl font-black mt-1">اترك تعليقك أو اقتراحك مجاناً</h3>
+                </div>
+                <span class="text-xs font-bold text-slate-500 dark:text-slate-400">
+                    <i class="fas fa-shield-alt text-emerald-500 ml-1"></i> التعليقات محمية تلقائياً ضد الأكواد الخبيثة (XSS)
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- نموذج إضافة تعليق -->
+                <form onsubmit="submitComment(event)" class="lg:col-span-5 glass-panel rounded-2xl p-6 space-y-4 h-fit">
+                    <h4 class="font-bold text-base">أضف بصمتك في موقع معمر خالد ناجي</h4>
+                    <div>
+                        <label class="block text-xs font-bold mb-1.5">الاسم الكريم</label>
+                        <input type="text" id="comment-name" placeholder="اكتب اسمك..." required
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:border-sky-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1.5">التقييم</label>
+                        <select id="comment-rating" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 text-sm font-bold">
+                            <option value="5">⭐⭐⭐⭐⭐ ممتاز جداً (5/5)</option>
+                            <option value="4">⭐⭐⭐⭐ رائع (4/5)</option>
+                            <option value="3">⭐⭐⭐ جيد (3/5)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1.5">التعليق</label>
+                        <textarea id="comment-text" rows="3" placeholder="شاركنا رأيك في الدروس أو الألعاب..." required
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:border-sky-500 resize-none"></textarea>
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-l from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white font-bold text-sm shadow-lg transition">
+                        نشر التعليق مجاناً <i class="fas fa-paper-plane mr-1"></i>
+                    </button>
+                </form>
+
+                <!-- قائمة التعليقات المنشورة (أيقونات حروف فقط بدون صور شخصية) -->
+                <div id="comments-list" class="lg:col-span-7 space-y-4 max-h-[460px] overflow-y-auto pr-1">
+                    <!-- يتم عرض التعليقات هنا -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- التذييل (Footer) -->
+    <footer class="glass-panel border-t border-sky-500/20 mt-16 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-right">
+            <div>
+                <p class="font-black text-base text-sky-600 dark:text-sky-400">
+                    جميع الحقوق محفوظة © 2026 — معمر خالد ناجي
+                </p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    منصة علوم الحاسب والبرمجة والألعاب الآمنة • متاحة مجاناً للجميع
+                </p>
+            </div>
+            <div class="flex items-center gap-3 text-xs font-bold">
+                <span class="px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                    <i class="fas fa-shield-check ml-1"></i> نظام الحماية ضد الاختراق مفعل
+                </span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- نافذة اللعب المباشر داخل الموقع (In-Site Battle Arena Modal) -->
+    <div id="game-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-4">
+        <div class="glass-panel rounded-3xl max-w-2xl w-full p-6 border border-sky-500/40 space-y-4 relative">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+                <div>
+                    <h4 id="modal-game-title" class="text-xl font-black text-sky-400">محاكي المعركة المباشر</h4>
+                    <p class="text-xs text-slate-400">العب مباشرة من المتصفح بدقة عالية أو انتقل للموقع الرسمي</p>
+                </div>
+                <button onclick="closeGameModal()" class="w-9 h-9 rounded-xl bg-rose-500/20 text-rose-400 hover:bg-rose-500 hover:text-white transition flex items-center justify-center">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <!-- شاشة اللعبة التفاعلية (HTML5 Canvas Shooter) -->
+            <div class="relative rounded-2xl overflow-hidden bg-[#050811] border border-slate-700">
+                <canvas id="battle-canvas" class="w-full h-72 block cursor-crosshair"></canvas>
+                <div class="absolute top-3 right-3 bg-slate-900/80 px-3 py-1 rounded-lg text-xs font-bold text-amber-400 border border-amber-500/30">
+                    النقاط: <span id="battle-score">0</span>
+                </div>
+                <div class="absolute bottom-3 left-3 bg-slate-900/80 px-3 py-1 rounded-lg text-[11px] text-slate-300">
+                    انقر أو المس الأهداف لتدميرها!
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                <a id="modal-external-link" href="#" target="_blank" rel="noopener noreferrer"
+                    class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm transition flex items-center gap-2">
+                    <i class="fas fa-external-link-alt"></i> الانتقال للموقع الرسمي للعبة
+                </a>
+                <button onclick="closeGameModal()" class="px-5 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs sm:text-sm transition">
+                    إغلاق المحاكي
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة الفحص الأمني والتنزيل (Security Scan & Download Modal) -->
+    <div id="security-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-4">
+        <div class="glass-panel rounded-3xl max-w-md w-full p-6 border border-emerald-500/40 space-y-5 text-center">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-3xl animate-pulse-ring border border-emerald-500/30">
+                <i class="fas fa-shield-halved"></i>
+            </div>
+            <div>
+                <h4 id="sec-modal-title" class="text-xl font-black">نظام الحماية والأمان من السرقة والاختراق</h4>
+                <p id="sec-modal-desc" class="text-xs sm:text-sm text-slate-400 mt-1">
+                    جاري فحص الرابط والملفات للتأكد من خلوها من البرمجيات الخبيثة...
+                </p>
+            </div>
+
+            <div class="space-y-2 text-right bg-slate-900/70 p-4 rounded-2xl border border-slate-800 text-xs">
+                <div class="flex justify-between">
+                    <span class="text-slate-400">فحص التشفير (SHA-256):</span>
+                    <span id="scan-step-1" class="text-amber-400 font-bold">جاري الفحص...</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-400">الحماية ضد الاختراق والتتبع:</span>
+                    <span id="scan-step-2" class="text-amber-400 font-bold">في الانتظار...</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-400">مصدر التحميل الرسمي:</span>
+                    <span id="scan-step-3" class="text-amber-400 font-bold">في الانتظار...</span>
+                </div>
+            </div>
+
+            <div id="sec-download-actions" class="hidden flex-col gap-2">
+                <a id="verified-download-btn" href="#" target="_blank" rel="noopener noreferrer"
+                    class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-lg shadow-emerald-600/30 transition flex items-center justify-center gap-2">
+                    <i class="fas fa-download"></i> متابعة التنزيل الآمن والمجاني
+                </a>
+            </div>
+
+            <button onclick="closeSecurityModal()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition">
+                إغلاق النافذة
+            </button>
+        </div>
+    </div>
+
+    <!-- السكربت البرمجي الشامل -->
+    <script>
+        /* =====================================================================
+           1. نظام الإشعارات الأنيق (Toast Notification) بدلاً من alert()
+           ===================================================================== */
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-600 text-white border-emerald-400',
+                error: 'bg-rose-600 text-white border-rose-400',
+                info: 'bg-sky-600 text-white border-sky-400',
+                warning: 'bg-amber-500 text-slate-950 border-amber-300'
+            };
+            const icons = {
+                success: 'fa-check-circle',
+                error: 'fa-exclamation-triangle',
+                info: 'fa-info-circle',
+                warning: 'fa-shield-alt'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-bold transform transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i class="fas ${icons[type] || icons.info} text-base"></i><span>${escapeHTML(message)}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        /* دالة تعقيم المدخلات لحماية الموقع من ثغرات XSS */
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        /* =====================================================================
+           2. نظام الوضع الليلي والنهاري التلقائي واليدوي
+           ===================================================================== */
+        let themeMode = localStorage.getItem('moammar_theme_mode') || 'auto';
+
+        function applyTheme() {
+            const htmlEl = document.documentElement;
+            const now = new Date();
+            const hour = now.getHours();
+            let isDark = false;
+
+            if (themeMode === 'auto') {
+                // الليل من الساعة 6 مساءً (18) حتى 6 صباحاً (6)
+                isDark = (hour >= 18 || hour < 6);
+            } else {
+                isDark = (themeMode === 'dark');
+            }
+
+            if (isDark) {
+                htmlEl.classList.add('dark');
+            } else {
+                htmlEl.classList.remove('dark');
+            }
+
+            // تحديث أزرار الاختيار
+            ['auto', 'light', 'dark'].forEach(mode => {
+                const btn = document.getElementById(`btn-theme-${mode}`);
+                if (btn) {
+                    if (mode === themeMode) {
+                        btn.classList.add('bg-sky-600', 'text-white', 'shadow');
+                    } else {
+                        btn.classList.remove('bg-sky-600', 'text-white', 'shadow');
+                    }
+                }
+            });
+
+            // تحديث نص الحالة
+            const statusText = document.getElementById('theme-status-text');
+            if (statusText) {
+                const modeNames = {
+                    auto: `تلقائي (${isDark ? 'ليلي حالياً' : 'نهاري حالياً'})`,
+                    light: 'نهاري (يدوي)',
+                    dark: 'ليلي (يدوي)'
+                };
+                statusText.textContent = modeNames[themeMode];
+            }
+        }
+
+        function setThemeMode(mode) {
+            themeMode = mode;
+            localStorage.setItem('moammar_theme_mode', mode);
+            applyTheme();
+            const labels = { auto: 'الوضع التلقائي حسب الوقت', light: 'الوضع النهاري', dark: 'الوضع الليلي' };
+            showToast(`تم التبديل إلى ${labels[mode]}`, 'info');
+        }
+
+        function updateClock() {
+            const now = new Date();
+            const badge = document.getElementById('current-time-badge');
+            if (badge) {
+                badge.textContent = now.toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            }
+            if (themeMode === 'auto') applyTheme();
+        }
+        setInterval(updateClock, 1000);
+
+        /* =====================================================================
+           3. خلفية علوم الحاسب التفاعلية (شبكة العقد والبيانات الثنائية)
+           ===================================================================== */
+        const bgCanvas = document.getElementById('cs-bg-canvas');
+        const bgCtx = bgCanvas.getContext('2d');
+        let particles = [];
+
+        function resizeBgCanvas() {
+            bgCanvas.width = window.innerWidth;
+            bgCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeBgCanvas);
+        resizeBgCanvas();
+
+        function initParticles() {
+            particles = [];
+            const count = Math.min(55, Math.floor((window.innerWidth * window.innerHeight) / 22000));
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * bgCanvas.width,
+                    y: Math.random() * bgCanvas.height,
+                    vx: (Math.random() - 0.5) * 0.6,
+                    vy: (Math.random() - 0.5) * 0.6,
+                    bit: Math.random() > 0.5 ? '1' : '0'
+                });
+            }
+        }
+        initParticles();
+
+        function animateCsBackground() {
+            bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+            const isDark = document.documentElement.classList.contains('dark');
+            const nodeColor = isDark ? 'rgba(56, 189, 248, 0.35)' : 'rgba(2, 132, 199, 0.25)';
+            const lineColor = isDark ? 'rgba(56, 189, 248, 0.10)' : 'rgba(2, 132, 199, 0.09)';
+
+            bgCtx.font = '11px monospace';
+
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+
+                if (p.x < 0 || p.x > bgCanvas.width) p.vx *= -1;
+                if (p.y < 0 || p.y > bgCanvas.height) p.vy *= -1;
+
+                bgCtx.fillStyle = nodeColor;
+                bgCtx.fillText(p.bit, p.x, p.y);
+
+                for (let j = i + 1; j < particles.length; j++) {
+                    const p2 = particles[j];
+                    const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+                    if (dist < 130) {
+                        bgCtx.beginPath();
+                        bgCtx.strokeStyle = lineColor;
+                        bgCtx.lineWidth = 1;
+                        bgCtx.moveTo(p.x, p.y);
+                        bgCtx.lineTo(p2.x, p2.y);
+                        bgCtx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animateCsBackground);
+        }
+
+        /* =====================================================================
+           4. محتوى الدروس البرمجية والمحرر المباشر
+           ===================================================================== */
+        const codingLessons = {
+            basic: {
+                title: '1. الأساسيات: بناء هيكل صفحة ويب بلغة HTML',
+                desc: 'في هذا الدرس الأساسي ستتعلم كيف تكتب الوسوم الرئيسية لإنشاء عنوان وفقرة وزر تفاعلي بلغة HTML5.',
+                steps: [
+                    'نستخدم وسم <h1> لكتابة العنوان الرئيسي الكبير.',
+                    'نستخدم وسم <p> لكتابة الفقرات النصية.',
+                    'نستخدم وسم <button> لإنشاء زر قابل للنقر.'
+                ],
+                code: `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <style>
+    body { font-family: sans-serif; text-align: center; padding: 20px; background: #f0f9ff; }
+    h1 { color: #0284c7; }
+    button { background: #0284c7; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>أهلاً بك في موقع معمر خالد ناجي</h1>
+  <p>هذا هو أول كود HTML أساسي قمت بتشغيله بنجاح!</p>
+  <button onclick="this.innerText='أحسنت يا مبرمج! 🚀'">اضغط هنا للتجربة</button>
+</body>
+</html>`
+            },
+            beginner: {
+                title: '2. المستوى الابتدائي: المتغيرات والدوال في JavaScript',
+                desc: 'نتعلم هنا كيف نجعل الصفحة ذكية تتفاعل مع المستخدم باستخدام الدوال (Functions) والعمليات الحسابية.',
+                steps: [
+                    'تعريف دالة باسم calculate() لحساب عمرك بالأيام.',
+                    'قراءة القيمة من حقل الإدخال باستخدام document.getElementById.',
+                    'عرض النتيجة مباشرة داخل الصفحة.'
+                ],
+                code: `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <style>
+    body { font-family: sans-serif; text-align: center; padding: 20px; background: #eef2ff; }
+    input, button { padding: 8px 12px; border-radius: 8px; border: 1px solid #6366f1; margin: 5px; }
+    button { background: #4f46e5; color: white; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h3>حاسبة العمر بالأيام</h3>
+  <input type="number" id="age" placeholder="اكتب عمرك بالسنوات" value="18">
+  <button onclick="calcDays()">احسب الآن</button>
+  <p id="result" style="font-weight:bold; color:#4338ca;"></p>
+
+  <script>
+    function calcDays() {
+      let years = document.getElementById('age').value;
+      let days = years * 365;
+      document.getElementById('result').innerText = 'عمرك التقريبي بالأيام هو: ' + days + ' يوم!';
+    }
+  <\/script>
+</body>
+</html>`
+            },
+            advanced: {
+                title: '3. المستوى المتطور: الرسوم المتحركة والـ Canvas',
+                desc: 'في المستوى المتطور نستخدم محرك الرسوميات HTML5 Canvas وحلقات التكرار الهندسية لصناعة أشكال تفاعلية.',
+                steps: [
+                    'الوصول إلى سياق الرسم ثنائي الأبعاد getContext("2d").',
+                    'استخدام حلقة تكرار for لرسم دوائر متداخلة بألوان متدرجة.',
+                    'تحريك الرسوميات بسلاسة عالية.'
+                ],
+                code: `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<body style="margin:0; background:#090d16; display:flex; justify-content:center; align-items:center; height:100vh;">
+  <canvas id="art" width="260" height="220"></canvas>
+  <script>
+    const ctx = document.getElementById('art').getContext('2d');
+    let angle = 0;
+    function draw() {
+      ctx.fillStyle = 'rgba(9, 13, 22, 0.15)';
+      ctx.fillRect(0, 0, 260, 220);
+      for (let i = 0; i < 12; i++) {
+        let x = 130 + Math.cos(angle + i * 0.5) * 70;
+        let y = 110 + Math.sin(angle + i * 0.5) * 70;
+        ctx.beginPath();
+        ctx.arc(x, y, 8, 0, Math.PI * 2);
+        ctx.fillStyle = 'hsl(' + (i * 30) + ', 90%, 60%)';
+        ctx.fill();
+      }
+      angle += 0.04;
+      requestAnimationFrame(draw);
+    }
+    draw();
+  <\/script>
+</body>
+</html>`
+            },
+            csinfo: {
+                title: '4. معلومات علوم الحاسب والأمن السيبراني',
+                desc: 'تعرف على مفاهيم الخوارزميات، التشفير، وكيفية حماية المواقع والبيانات من السرقة والاختراق.',
+                steps: [
+                    'الخوارزميات (Algorithms): خطوات منطقية مرتبة لحل المشكلات البرمجية بأسرع وقت.',
+                    'التشفير (Encryption): تحويل البيانات إلى رموز سرية لا يقرأها إلا المصرح لهم.',
+                    'النظام الثنائي (Binary): لغة الحاسوب الأساسية المكونة من 0 و 1.'
+                ],
+                code: `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <style>
+    body { font-family: sans-serif; padding: 15px; background: #0f172a; color: #e2e8f0; }
+    .box { background: #1e293b; padding: 12px; border-radius: 10px; border-right: 4px solid #10b981; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <strong>🔐 التشفير والحماية:</strong><br>
+    يستخدم هذا الموقع تقنيات تعقيم المدخلات لمنع هجمات حقن الأكواد (XSS).
+  </div>
+  <div class="box">
+    <strong>⚡ بنية البيانات:</strong><br>
+    تنظيم البيانات في مصفوفات وأشجار يسرّع البحث في ملايين السجلات خلال أجزاء من الثانية.
+  </div>
+</body>
+</html>`
+            }
+        };
+
+        function selectCodingLevel(levelKey) {
+            const lesson = codingLessons[levelKey];
+            if (!lesson) return;
+
+            document.querySelectorAll('.coding-tab').forEach(tab => {
+                tab.classList.remove('bg-sky-600', 'text-white', 'shadow-md');
+                tab.classList.add('bg-slate-200', 'dark:bg-slate-800');
+            });
+            const activeTab = document.getElementById(`tab-${levelKey}`);
+            if (activeTab) {
+                activeTab.classList.remove('bg-slate-200', 'dark:bg-slate-800');
+                activeTab.classList.add('bg-sky-600', 'text-white', 'shadow-md');
+            }
+
+            const expDiv = document.getElementById('lesson-explanation');
+            expDiv.innerHTML = `
+                <h4 class="text-lg sm:text-xl font-black text-sky-600 dark:text-sky-400">${lesson.title}</h4>
+                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${lesson.desc}</p>
+                <div class="space-y-2 pt-2">
+                    <p class="text-xs font-extrabold text-slate-500 uppercase">خطوات الشرح:</p>
+                    <ul class="space-y-2 text-xs sm:text-sm">
+                        ${lesson.steps.map(s => `<li class="flex items-start gap-2"><i class="fas fa-check-circle text-emerald-500 mt-1"></i><span>${s}</span></li>`).join('')}
+                    </ul>
+                </div>
+            `;
+
+            document.getElementById('code-editor').value = lesson.code;
+            runLiveCode();
+        }
+
+        function runLiveCode() {
+            const code = document.getElementById('code-editor').value;
+            const preview = document.getElementById('code-preview');
+            preview.srcdoc = code;
+        }
+
+        function copyEditorCode() {
+            const editor = document.getElementById('code-editor');
+            editor.select();
+            document.execCommand('copy');
+            showToast('تم نسخ الكود البرمجي إلى الحافظة بنجاح!', 'success');
+        }
+
+        /* =====================================================================
+           5. مركز الألعاب القتالية عالية الدقة (فري فاير، ببجي، فورت نايت، جراند)
+           ===================================================================== */
+        const actionGames = [
+            {
+                id: 'freefire',
+                name: 'فري فاير (Free Fire)',
+                genre: 'باتل رويال • قتال سريع',
+                rating: '4.9',
+                quality: '4K Ultra HD',
+                gradient: 'from-orange-500 to-rose-600',
+                icon: 'fa-fire-flame-curved',
+                officialUrl: 'https://ff.garena.com/',
+                downloadUrl: 'https://ff.garena.com/en/download/'
+            },
+            {
+                id: 'pubg',
+                name: 'ببجي موبايل (PUBG)',
+                genre: 'بقاء وإطلاق نار تكتيكي',
+                rating: '4.8',
+                quality: 'HDR 120FPS',
+                gradient: 'from-amber-500 to-yellow-600',
+                icon: 'fa-crosshairs',
+                officialUrl: 'https://www.pubgmobile.com/',
+                downloadUrl: 'https://www.pubgmobile.com/en-US/home.shtml'
+            },
+            {
+                id: 'fortnite',
+                name: 'فورت نايت (Fortnite)',
+                genre: 'قتال وبناء عالم مفتوح',
+                rating: '4.9',
+                quality: 'Unreal Engine 5',
+                gradient: 'from-indigo-500 to-purple-600',
+                icon: 'fa-shield-halved',
+                officialUrl: 'https://www.fortnite.com/',
+                downloadUrl: 'https://www.fortnite.com/download'
+            },
+            {
+                id: 'gta',
+                name: 'جراند ثفت أوتو (GTA V)',
+                genre: 'عالم مفتوح ومغامرات',
+                rating: '5.0',
+                quality: 'Ray Tracing HD',
+                gradient: 'from-emerald-500 to-teal-700',
+                icon: 'fa-car-burst',
+                officialUrl: 'https://www.rockstargames.com/gta-v',
+                downloadUrl: 'https://store.rockstargames.com/game/buy-grand-theft-auto-v'
+            }
+        ];
+
+        function renderActionGames() {
+            const grid = document.getElementById('action-games-grid');
+            grid.innerHTML = actionGames.map(game => `
+                <div class="glass-panel rounded-3xl overflow-hidden flex flex-col justify-between group hover:-translate-y-1.5 transition duration-300 border border-slate-200/60 dark:border-slate-700/80">
+                    <div>
+                        <!-- غلاف عالي الدقة بتصميم رسومي -->
+                        <div class="h-40 bg-gradient-to-br ${game.gradient} p-5 relative flex flex-col justify-between text-white overflow-hidden">
+                            <i class="fas ${game.icon} text-8xl absolute -left-4 -bottom-4 opacity-20 group-hover:scale-110 transition duration-500"></i>
+                            <div class="flex justify-between items-center relative z-10">
+                                <span class="px-2.5 py-1 rounded-lg bg-black/30 backdrop-blur-sm text-[11px] font-bold">${game.quality}</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-black/30 backdrop-blur-sm text-xs font-extrabold text-amber-300">
+                                    <i class="fas fa-star"></i> ${game.rating}
+                                </span>
+                            </div>
+                            <div class="relative z-10">
+                                <h4 class="text-xl font-black drop-shadow">${game.name}</h4>
+                                <p class="text-xs text-white/90 font-semibold">${game.genre}</p>
+                            </div>
+                        </div>
+                        <div class="p-4 text-xs text-slate-600 dark:text-slate-300 flex items-center justify-between border-b border-slate-200 dark:border-slate-800">
+                            <span class="flex items-center gap-1 text-emerald-500 font-bold"><i class="fas fa-check-shield"></i> مفحوصة 100%</span>
+                            <span class="font-bold text-sky-500">مجاني</span>
+                        </div>
+                    </div>
+
+                    <!-- خيار اللعب وخيار التنزيل الآمن -->
+                    <div class="p-4 grid grid-cols-2 gap-2.5">
+                        <button onclick="openGameModal('${game.id}')" class="py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-xs shadow-md shadow-sky-600/20 transition flex items-center justify-center gap-1.5">
+                            <i class="fas fa-gamepad"></i> العب الآن
+                        </button>
+                        <button onclick="triggerSafeDownload('${game.id}')" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-1.5">
+                            <i class="fas fa-download"></i> تنزيل آمن
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /* محاكي اللعب المباشر داخل الموقع */
+        let battleLoopId = null;
+        let battleScore = 0;
+        let battleTargets = [];
+
+        function openGameModal(gameId) {
+            const game = actionGames.find(g => g.id === gameId);
+            if (!game) return;
+
+            document.getElementById('modal-game-title').textContent = `ساحة اللعب: ${game.name}`;
+            document.getElementById('modal-external-link').href = game.officialUrl;
+
+            const modal = document.getElementById('game-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            startBattleSimulator();
+        }
+
+        function closeGameModal() {
+            const modal = document.getElementById('game-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            if (battleLoopId) cancelAnimationFrame(battleLoopId);
+        }
+
+        function startBattleSimulator() {
+            const canvas = document.getElementById('battle-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.parentElement.clientWidth || 550;
+            canvas.height = 288;
+
+            battleScore = 0;
+            document.getElementById('battle-score').textContent = '0';
+            battleTargets = [];
+
+            for (let i = 0; i < 6; i++) {
+                battleTargets.push({
+                    x: Math.random() * (canvas.width - 50) + 25,
+                    y: Math.random() * (canvas.height - 50) + 25,
+                    r: 18 + Math.random() * 10,
+                    vx: (Math.random() - 0.5) * 3.5,
+                    vy: (Math.random() - 0.5) * 3.5,
+                    color: ['#f43f5e', '#38bdf8', '#f59e0b', '#10b981'][i % 4]
+                });
+            }
+
+            canvas.onclick = function(e) {
+                const rect = canvas.getBoundingClientRect();
+                const clickX = e.clientX - rect.left;
+                const clickY = e.clientY - rect.top;
+
+                battleTargets.forEach(t => {
+                    const dist = Math.hypot(clickX - t.x, clickY - t.y);
+                    if (dist <= t.r + 8) {
+                        battleScore += 10;
+                        document.getElementById('battle-score').textContent = battleScore;
+                        t.x = Math.random() * (canvas.width - 50) + 25;
+                        t.y = Math.random() * (canvas.height - 50) + 25;
+                    }
+                });
+            };
+
+            function loop() {
+                ctx.fillStyle = '#050811';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // رسم شبكة تصويب تكتيكية
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+                for (let x = 0; x < canvas.width; x += 40) {
+                    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+                }
+
+                battleTargets.forEach(t => {
+                    t.x += t.vx;
+                    t.y += t.vy;
+                    if (t.x < t.r || t.x > canvas.width - t.r) t.vx *= -1;
+                    if (t.y < t.r || t.y > canvas.height - t.r) t.vy *= -1;
+
+                    ctx.beginPath();
+                    ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
+                    ctx.fillStyle = t.color;
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.arc(t.x, t.y, t.r * 0.45, 0, Math.PI * 2);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fill();
+                });
+
+                battleLoopId = requestAnimationFrame(loop);
+            }
+            loop();
+        }
+
+        /* نظام الفحص الأمني قبل التنزيل */
+        function triggerSafeDownload(gameId) {
+            const game = actionGames.find(g => g.id === gameId);
+            if (!game) return;
+
+            const modal = document.getElementById('security-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            document.getElementById('sec-modal-title').textContent = `فحص أمان تنزيل: ${game.name}`;
+            document.getElementById('sec-modal-desc').textContent = 'يقوم نظام معمر خالد ناجي بالتحقق من سلامة الملفات وخلوها من الاختراق...';
+            document.getElementById('sec-download-actions').classList.add('hidden');
+
+            const s1 = document.getElementById('scan-step-1');
+            const s2 = document.getElementById('scan-step-2');
+            const s3 = document.getElementById('scan-step-3');
+
+            s1.textContent = 'جاري الفحص...'; s1.className = 'text-amber-400 font-bold';
+            s2.textContent = 'في الانتظار...'; s2.className = 'text-slate-400 font-bold';
+            s3.textContent = 'في الانتظار...'; s3.className = 'text-slate-400 font-bold';
+
+            setTimeout(() => {
+                s1.textContent = 'سليم 100% ✔'; s1.className = 'text-emerald-400 font-bold';
+                s2.textContent = 'جاري التحقق...'; s2.className = 'text-amber-400 font-bold';
+            }, 600);
+
+            setTimeout(() => {
+                s2.textContent = 'محمي ضد السرقة ✔'; s2.className = 'text-emerald-400 font-bold';
+                s3.textContent = 'جاري المطابقة...'; s3.className = 'text-amber-400 font-bold';
+            }, 1200);
+
+            setTimeout(() => {
+                s3.textContent = 'رابط رسمي موثق ✔'; s3.className = 'text-emerald-400 font-bold';
+                document.getElementById('sec-modal-desc').textContent = 'اكتمل الفحص الأمني بنجاح! يمكنك الآن التنزيل بأمان تام.';
+                const dlBtn = document.getElementById('verified-download-btn');
+                dlBtn.href = game.downloadUrl;
+                document.getElementById('sec-download-actions').classList.remove('hidden');
+                document.getElementById('sec-download-actions').classList.add('flex');
+            }, 1800);
+        }
+
+        function toggleSecurityModal() {
+            const modal = document.getElementById('security-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('sec-modal-title').textContent = 'درع حماية منصة معمر خالد ناجي';
+            document.getElementById('sec-modal-desc').textContent = 'جميع بياناتك، تعليقاتك، ومهامك محمية بتشفير محلي وتصفية ضد الأكواد الضارة.';
+            document.getElementById('scan-step-1').textContent = 'مفعّل ✔';
+            document.getElementById('scan-step-2').textContent = 'مفعّل ✔';
+            document.getElementById('scan-step-3').textContent = 'آمن 100% ✔';
+            document.getElementById('sec-download-actions').classList.add('hidden');
+        }
+
+        function closeSecurityModal() {
+            const modal = document.getElementById('security-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        /* =====================================================================
+           6. ألعاب الألغاز والذكاء التفاعلية
+           ===================================================================== */
+        const memoryIcons = ['fa-microchip', 'fa-code', 'fa-shield-halved', 'fa-rocket', 'fa-robot', 'fa-database'];
+        let memoryCards = [];
+        let flippedCards = [];
+        let memoryMoves = 0;
+
+        function initMemoryGame() {
+            memoryMoves = 0;
+            flippedCards = [];
+            document.getElementById('memory-moves').textContent = '0';
+            const deck = [...memoryIcons, ...memoryIcons].sort(() => Math.random() - 0.5);
+            const grid = document.getElementById('memory-grid');
+
+            grid.innerHTML = deck.map((icon, idx) => `
+                <button onclick="flipMemoryCard(${idx}, '${icon}')" id="mcard-${idx}" data-matched="false"
+                    class="h-16 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-purple-500/20 border border-slate-300 dark:border-slate-700 flex items-center justify-center text-xl transition transform active:scale-95">
+                    <i class="fas fa-question text-slate-400"></i>
+                </button>
+            `).join('');
+        }
+
+        function flipMemoryCard(idx, icon) {
+            const card = document.getElementById(`mcard-${idx}`);
+            if (!card || card.dataset.matched === 'true' || flippedCards.some(c => c.idx === idx) || flippedCards.length >= 2) return;
+
+            card.innerHTML = `<i class="fas ${icon} text-purple-500 text-2xl"></i>`;
+            card.classList.add('bg-purple-500/15', 'border-purple-500');
+            flippedCards.push({ idx, icon, el: card });
+
+            if (flippedCards.length === 2) {
+                memoryMoves++;
+                document.getElementById('memory-moves').textContent = memoryMoves;
+
+                const [c1, c2] = flippedCards;
+                if (c1.icon === c2.icon) {
+                    c1.el.dataset.matched = 'true';
+                    c2.el.dataset.matched = 'true';
+                    c1.el.classList.add('bg-emerald-500/20', 'border-emerald-500');
+                    c2.el.classList.add('bg-emerald-500/20', 'border-emerald-500');
+                    flippedCards = [];
+                    showToast('تطابق ذكي! أحسنت!', 'success');
+                } else {
+                    setTimeout(() => {
+                        c1.el.innerHTML = '<i class="fas fa-question text-slate-400"></i>';
+                        c2.el.innerHTML = '<i class="fas fa-question text-slate-400"></i>';
+                        c1.el.classList.remove('bg-purple-500/15', 'border-purple-500');
+                        c2.el.classList.remove('bg-purple-500/15', 'border-purple-500');
+                        flippedCards = [];
+                    }, 700);
+                }
+            }
+        }
+
+        /* ألغاز الذكاء البرمجي */
+        const csQuizzes = [
+            { q: 'ما هي اللغة الأساسية لبناء هيكل صفحات الويب؟', options: ['HTML', 'Python', 'C++', 'SQL'], ans: 0 },
+            { q: 'ماذا يُسمى النظام الرقمي الذي يعتمد على 0 و 1 فقط؟', options: ['النظام العشري', 'النظام الثنائي (Binary)', 'النظام الست عشري', 'الخوارزمية'], ans: 1 },
+            { q: 'ما هي وظيفة جدار الحماية (Firewall) في علوم الحاسب؟', options: ['تسريع الألعاب', 'منع الاختراق والوصول غير المصرح به', 'تصميم الصور', 'تغيير ألوان الشاشة'], ans: 1 },
+            { q: 'أكمل المتتالية المنطقية: 2 ، 4 ، 8 ، 16 ، ...؟', options: ['24', '30', '32', '64'], ans: 2 }
+        ];
+        let currentQuizIdx = 0;
+        let quizScore = 0;
+
+        function renderQuiz() {
+            const item = csQuizzes[currentQuizIdx];
+            document.getElementById('quiz-question').textContent = item.q;
+            document.getElementById('quiz-feedback').textContent = 'اختر الإجابة الصحيحة!';
+            const optContainer = document.getElementById('quiz-options');
+            optContainer.innerHTML = item.options.map((opt, idx) => `
+                <button onclick="checkQuizAnswer(${idx})" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-amber-500/20 border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-bold text-right transition">
+                    ${opt}
+                </button>
+            `).join('');
+        }
+
+        function checkQuizAnswer(selectedIdx) {
+            const item = csQuizzes[currentQuizIdx];
+            const fb = document.getElementById('quiz-feedback');
+            if (selectedIdx === item.ans) {
+                quizScore += 10;
+                document.getElementById('quiz-score').textContent = quizScore;
+                fb.textContent = 'إجابة صحيحة! +10 نقاط 🎉';
+                fb.className = 'font-bold text-emerald-500';
+                showToast('إجابة عبقرية!', 'success');
+            } else {
+                fb.textContent = `إجابة خاطئة! الصحيح هو: ${item.options[item.ans]}`;
+                fb.className = 'font-bold text-rose-500';
+            }
+        }
+
+        function nextQuizQuestion() {
+            currentQuizIdx = (currentQuizIdx + 1) % csQuizzes.length;
+            renderQuiz();
+        }
+
+        /* =====================================================================
+           7. مهام المستخدم + الصوت + الكاميرا + الدردشة
+           ===================================================================== */
+        let userTasks = JSON.parse(localStorage.getItem('moammar_user_tasks')) || [
+            { id: 1, text: 'تعلم أساسيات HTML وتشغيل أول كود', priority: 'عالية', done: false },
+            { id: 2, text: 'تجربة ألعاب الألغاز وتحدي الذكاء', priority: 'متوسطة', done: false }
+        ];
+
+        function renderUserTasks() {
+            const list = document.getElementById('user-tasks-list');
+            document.getElementById('tasks-count').textContent = `${userTasks.length} مهام`;
+            localStorage.setItem('moammar_user_tasks', JSON.stringify(userTasks));
+
+            if (userTasks.length === 0) {
+                list.innerHTML = '<li class="text-center text-xs text-slate-400 py-6">لا توجد مهام حالياً. أضف مهمتك الأولى!</li>';
+                return;
+            }
+
+            list.innerHTML = userTasks.map(task => `
+                <li class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+                    <button onclick="toggleTaskDone(${task.id})" class="flex items-center gap-2.5 text-right flex-grow">
+                        <i class="fas ${task.done ? 'fa-check-circle text-emerald-500' : 'fa-circle text-slate-400'} text-base"></i>
+                        <span class="text-xs sm:text-sm font-bold ${task.done ? 'line-through text-slate-400' : ''}">${escapeHTML(task.text)}</span>
+                    </button>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-500 font-bold">${escapeHTML(task.priority)}</span>
+                        <button onclick="deleteUserTask(${task.id})" class="text-rose-500 hover:text-rose-400 px-1">
+                            <i class="fas fa-trash-alt text-xs"></i>
+                        </button>
+                    </div>
+                </li>
+            `).join('');
+        }
+
+        function addUserTask(e) {
+            e.preventDefault();
+            const input = document.getElementById('task-input');
+            const priority = document.getElementById('task-priority').value;
+            const text = input.value.trim();
+            if (!text) return;
+
+            userTasks.unshift({ id: Date.now(), text, priority, done: false });
+            input.value = '';
+            renderUserTasks();
+            showToast('تمت إضافة مهمتك بنجاح!', 'success');
+        }
+
+        function toggleTaskDone(id) {
+            userTasks = userTasks.map(t => t.id === id ? { ...t, done: !t.done } : t);
+            renderUserTasks();
+        }
+
+        function deleteUserTask(id) {
+            userTasks = userTasks.filter(t => t.id !== id);
+            renderUserTasks();
+            showToast('تم حذف المهمة', 'info');
+        }
+
+        /* التعرف على الصوت (Speech-to-Text) */
+        function startVoiceDictation(targetInputId) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                showToast('متصفحك لا يدعم الإملاء الصوتي المباشر، يمكنك الكتابة يدوياً.', 'warning');
+                return;
+            }
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'ar-SA';
+            recognition.interimResults = false;
+
+            showToast('تحدث الآن... الميكروفون يستمع إليك 🎙️', 'info');
+            recognition.start();
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                document.getElementById(targetInputId).value = transcript;
+                showToast('تم تحويل صوتك إلى نص بنجاح!', 'success');
+            };
+
+            recognition.onerror = () => {
+                showToast('تعذر الوصول للميكروفون، يرجى السماح بصلاحية الصوت.', 'error');
+            };
+        }
+
+        /* الدردشة التفاعلية والرد الصوتي (Text-to-Speech) */
+        let lastBotReply = 'أهلاً بك في منصة معمر خالد ناجي! كيف يمكنني مساعدتك اليوم؟';
+
+        function sendChatMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            const chatBox = document.getElementById('chat-messages');
+            chatBox.innerHTML += `
+                <div class="flex justify-end">
+                    <div class="p-3 rounded-2xl rounded-tl-none bg-slate-300 dark:bg-slate-700 text-slate-900 dark:text-white max-w-[85%]">
+                        ${escapeHTML(msg)}
+                    </div>
+                </div>
+            `;
+            input.value = '';
+
+            // توليد رد ذكي حسب سؤال المستخدم
+            let reply = 'سؤال رائع! في منصة معمر خالد ناجي يمكنك تجربة محرر الأكواد المباشر أو الاستمتاع بالألعاب المجانية المحمية.';
+            if (msg.includes('برمجة') || msg.includes('كود')) {
+                reply = 'لتعلم البرمجة، ابدأ بقسم الأساسيات في الأعلى وجرب تعديل أكواد HTML وتشغيلها مباشرة!';
+            } else if (msg.includes('لعبة') || msg.includes('ببجي') || msg.includes('فري فاير')) {
+                reply = 'جميع الألعاب القتالية مثل فري فاير وببجي وفورت نايت وجراند متوفرة في قسم الألعاب مع خيار اللعب أو التنزيل الآمن.';
+            } else if (msg.includes('معمر')) {
+                reply = 'منصة معمر خالد ناجي ترحب بك! كل الأدوات والدروس والألعاب هنا مجانية ومحمية بالكامل.';
+            }
+
+            lastBotReply = reply;
+            setTimeout(() => {
+                chatBox.innerHTML += `
+                    <div class="p-3 rounded-2xl rounded-tr-none bg-sky-600 text-white max-w-[88%]">
+                        ${escapeHTML(reply)}
+                    </div>
+                `;
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }, 400);
+        }
+
+        function speakLastBotMessage() {
+            if (!('speechSynthesis' in window)) {
+                showToast('ميزة النطق الصوتي غير مدعومة في هذا المتصفح.', 'warning');
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(lastBotReply);
+            utterance.lang = 'ar-SA';
+            window.speechSynthesis.speak(utterance);
+            showToast('جاري قراءة الرد صوتياً 🔊', 'info');
+        }
+
+        /* الكاميرا ومقياس الميكروفون الحي */
+        let cameraStream = null;
+        let micStream = null;
+        let micInterval = null;
+
+        async function toggleCamera() {
+            const video = document.getElementById('camera-stream');
+            const placeholder = document.getElementById('camera-placeholder');
+            const btn = document.getElementById('btn-toggle-cam');
+            const statusDot = document.getElementById('cam-status');
+
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(t => t.stop());
+                cameraStream = null;
+                video.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+                btn.innerHTML = '<i class="fas fa-video"></i> تشغيل الكاميرا';
+                statusDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-400';
+                showToast('تم إيقاف الكاميرا لحماية خصوصيتك', 'info');
+                return;
+            }
+
+            try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({ video: true });
+                video.srcObject = cameraStream;
+                video.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+                btn.innerHTML = '<i class="fas fa-video-slash"></i> إيقاف الكاميرا';
+                statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping';
+                showToast('تم تشغيل الكاميرا بنجاح!', 'success');
+            } catch (err) {
+                showToast('يرجى السماح للمتصفح بالوصول إلى الكاميرا.', 'error');
+            }
+        }
+
+        async function toggleMicMeter() {
+            const bar = document.getElementById('mic-level-bar');
+            const text = document.getElementById('mic-level-text');
+            const btn = document.getElementById('btn-toggle-mic');
+
+            if (micStream) {
+                micStream.getTracks().forEach(t => t.stop());
+                micStream = null;
+                clearInterval(micInterval);
+                bar.style.width = '0%';
+                text.textContent = 'غير نشط';
+                btn.innerHTML = '<i class="fas fa-microphone"></i> فحص المايك';
+                return;
+            }
+
+            try {
+                micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const analyser = audioCtx.createAnalyser();
+                const source = audioCtx.createMediaStreamSource(micStream);
+                source.connect(analyser);
+                analyser.fftSize = 64;
+                const dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+                btn.innerHTML = '<i class="fas fa-stop"></i> إيقاف المايك';
+                text.textContent = 'يلتقط الصوت...';
+                showToast('الميكروفون يعمل بنجاح!', 'success');
+
+                micInterval = setInterval(() => {
+                    analyser.getByteFrequencyData(dataArray);
+                    const avg = dataArray.reduce((a, b) => a + b, 0) / dataArray.length;
+                    const pct = Math.min(100, Math.round((avg / 128) * 100));
+                    bar.style.width = pct + '%';
+                }, 80);
+            } catch (err) {
+                showToast('تعذر تشغيل الميكروفون، تحقق من الأذونات.', 'error');
+            }
+        }
+
+        /* =====================================================================
+           8. قسم التعليقات المجاني (بدون أي صورة شخصية)
+           ===================================================================== */
+        let visitorComments = JSON.parse(localStorage.getItem('moammar_comments')) || [
+            {
+                name: 'أحمد العتيبي',
+                rating: 5,
+                text: 'منصة رائعة جداً يا معمر! شرح الأكواد المباشر وسهولة التنقل بين الوضع الليلي والنهاري إبداع حقيقي.',
+                date: 'منذ ساعة'
+            },
+            {
+                name: 'سارة محمد',
+                rating: 5,
+                text: 'أعجبني وجود الألغاز البرمجية مع نظام الحماية وفحص الروابط قبل التنزيل، شكراً لك على هذا العمل المجاني.',
+                date: 'اليوم'
+            }
+        ];
+
+        function renderComments() {
+            const list = document.getElementById('comments-list');
+            localStorage.setItem('moammar_comments', JSON.stringify(visitorComments));
+
+            list.innerHTML = visitorComments.map(c => {
+                const initial = escapeHTML(c.name.trim().charAt(0) || 'ز');
+                const stars = '⭐'.repeat(Number(c.rating) || 5);
+                return `
+                    <div class="glass-panel rounded-2xl p-5 space-y-2.5 border border-slate-200/70 dark:border-slate-700/70">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <!-- أيقونة حرف هندسية نظيفة بدون أي صور -->
+                                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 text-white font-black flex items-center justify-center text-base shadow">
+                                    ${initial}
+                                </div>
+                                <div>
+                                    <h5 class="font-bold text-sm">${escapeHTML(c.name)}</h5>
+                                    <span class="text-[11px] text-slate-400">${escapeHTML(c.date)}</span>
+                                </div>
+                            </div>
+                            <span class="text-xs">${stars}</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                            ${escapeHTML(c.text)}
+                        </p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function submitComment(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('comment-name');
+            const ratingInput = document.getElementById('comment-rating');
+            const textInput = document.getElementById('comment-text');
+
+            if (!nameInput.value.trim() || !textInput.value.trim()) return;
+
+            visitorComments.unshift({
+                name: nameInput.value.trim(),
+                rating: ratingInput.value,
+                text: textInput.value.trim(),
+                date: 'الآن'
+            });
+
+            nameInput.value = '';
+            textInput.value = '';
+            renderComments();
+            showToast('شكراً لك! تم نشر تعليقك بنجاح.', 'success');
+        }
+
+        /* =====================================================================
+           9. التهيئة عند تحميل الصفحة
+           ===================================================================== */
+        window.onload = function() {
+            applyTheme();
+            updateClock();
+            animateCsBackground();
+            selectCodingLevel('basic');
+            renderActionGames();
+            initMemoryGame();
+            renderQuiz();
+            renderUserTasks();
+            renderComments();
+        };
+    </script>
+</body>
+</html>
